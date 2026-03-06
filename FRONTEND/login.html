@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Finance App</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'DM Sans', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(135deg, #0a0a0f 0%, #14141a 50%, #0d1f1a 100%);
+            color: #f4f4f6;
+        }
+        .box {
+            width: 100%;
+            max-width: 400px;
+            background: #14141a;
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid #2a2a35;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+        }
+        h1 { font-size: 1.75rem; margin: 0 0 8px; }
+        .sub { color: #8b8b9a; font-size: 0.95rem; margin-bottom: 32px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: #8b8b9a; margin-bottom: 8px; }
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: #1c1c24;
+            border: 1px solid #2a2a35;
+            border-radius: 12px;
+            color: #f4f4f6;
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #00d4aa;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #00d4aa;
+            color: #0a0a0f;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #00b894; }
+        .link { text-align: center; margin-top: 24px; }
+        .link a { color: #00d4aa; text-decoration: none; }
+        .link a:hover { text-decoration: underline; }
+        .msg { margin-top: 16px; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
+        .msg.show { display: block; }
+        .msg.ok { background: rgba(0,212,170,0.15); color: #00d4aa; }
+        .msg.err { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Welcome back</h1>
+        <p class="sub">Sign in to your account</p>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password">
+        </div>
+        <button class="btn" onclick="login()">Sign in</button>
+        <div id="msg" class="msg"></div>
+        <p class="link">Don't have an account? <a href="signup.html">Sign up</a></p>
+    </div>
+    <script>
+        const API = "http://localhost:3000/api";
+        async function login() {
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const msg = document.getElementById("msg");
+            if (!username || !password) {
+                msg.className = "msg show err"; msg.textContent = "Fill all fields";
+                return;
+            }
+            try {
+                const res = await fetch(API + "/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("username", data.username || username);
+                    msg.className = "msg show ok"; msg.textContent = "Login successful!";
+                    setTimeout(() => window.location.href = "index.html", 800);
+                } else {
+                    msg.className = "msg show err"; msg.textContent = data.message || "Login failed";
+                }
+            } catch (e) {
+                msg.className = "msg show err"; msg.textContent = "Connection error";
+            }
+        }
+    </script>
+</body>
+</html>
