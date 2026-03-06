@@ -1,3 +1,4 @@
 node_modules
-serviceAccount.js
 .env
+BACKEND/serviceAccount.json
+serviceAccount.json
